@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greyhawk Archives</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .main-nav {
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid #333;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+        }
+
+        .nav-logo {
+            font-size: 1.5em;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #d4af37; /* Gold accent */
+            text-transform: uppercase;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background: none;
+            color: #888;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .nav-tab:hover {
+            color: #fff;
+            border-color: #333;
+        }
+
+        .nav-tab.active {
+            color: #0a0a0a;
+            background: #d4af37;
+            border-color: #d4af37;
+        }
+
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 60px;
+            font-size: 2.5em;
+            font-weight: 300;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+        }
+
+        /* Guide Section Styles */
+        .guide-section {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .guide-section h2 {
+            color: #d4af37;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            border-left: 4px solid #d4af37;
+            padding-left: 15px;
+        }
+
+        .guide-section h3 {
+            color: #fff;
+            font-size: 1.3em;
+            margin: 30px 0 15px 0;
+        }
+
+        .guide-map-container {
+            width: 100%;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .guide-map-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .info-card strong {
+            color: #d4af37;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        ul.feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul.feature-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        ul.feature-list li::before {
+            content: "•";
+            color: #d4af37;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Character Grid */
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .character-card {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .character-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.9));
+        }
+
+        .character-card:hover {
+            transform: translateY(-8px);
+            border-color: #d4af37;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.1);
+        }
+
+        .character-card img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            filter: grayscale(80%);
+            transition: filter 0.4s ease;
+            display: block;
+        }
+
+        .character-card:hover img {
+            filter: grayscale(0%);
+        }
+
+        .character-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            z-index: 2;
+        }
+
+        .character-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .character-brief {
+            color: #ccc;
+            font-size: 0.9em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 16px;
+            max-width: 1100px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+
+        .modal-header {
+            padding: 20px 40px;
+            border-bottom: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #050505;
+        }
+
+        .modal-header h2 {
+            font-size: 1.8em;
+            color: #d4af37;
+            margin: 0;
+        }
+
+        .close-btn {
+            font-size: 30px;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover { color: #fff; }
+
+        .modal-body {
+            overflow-y: auto;
+            flex: 1;
+            padding: 0;
+        }
+
+        .details-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        .standing-image-container img {
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+
+        .detail-item {
+            margin-bottom: 25px;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 15px;
+        }
+
+        .detail-label {
+            color: #d4af37;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            color: #ddd;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .quote-box {
+            background: #151515;
+            padding: 20px;
+            border-left: 3px solid #d4af37;
+            font-style: italic;
+            color: #fff;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #444;
+            font-size: 0.85em;
+            padding: 40px 0;
+            border-top: 1px solid #222;
+        }
+
+        @media (max-width: 768px) {
+            .details-layout {
+                grid-template-columns: 1fr;
+            }
+            .nav-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .standing-image-container {
+                max-width: 300px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="nav-logo">GREYHAWK</div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchMainTab('characters')">Characters</button>
+                <button class="nav-tab" onclick="switchMainTab('guide')">World & Guide</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Characters Tab -->
+    <div id="charactersTab" class="tab-content active">
+        <div class="container">
+            <h1>주요 인물</h1>
+            <div class="character-grid" id="characterGrid"></div>
+            <div class="footer">GREYHAWK TERRITORY ARCHIVE | 제국력 501년</div>
+        </div>
+    </div>
+
+    <!-- Play Guide Tab -->
+    <div id="guideTab" class="tab-content">
+        <div class="container">
+            <h1>세계관 가이드</h1>
+            
+            <div class="guide-section">
+                <h2>🗺 영지 및 주변 지도</h2>
+                <div class="guide-map-container">
+                    <!-- 지도는 사용자가 같은 폴더에 map.jpg로 저장해야 함 -->
+                    <img src="https://a.silou.workers.dev/MY/AV/0.webp" alt="그레이호크 영지 및 주변 지역 지도" onerror="this.src='https://placehold.co/1200x800/111/444?text=Map+Image+Not+Found';">
+                </div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <strong>그레이호크 (중앙)</strong>
+                        선대 영주의 실종으로 몰락한 영지. 낡은 저택과 빚더미, 황폐한 농지가 특징이나 지리적 요충지이다.
+                    </div>
+                    <div class="info-card">
+                        <strong>로즈인 영지 (동쪽)</strong>
+                        화려하고 부유한 영지. 향수와 포도주가 특산품이며 사교계의 중심. 그레이호크를 병합하려 한다.
+                    </div>
+                    <div class="info-card">
+                        <strong>철혈 요새 (서쪽)</strong>
+                        척박한 산악 지대. 강한 군사력을 바탕으로 약탈 경제를 유지하며 국경을 침범한다.
+                    </div>
+                    <div class="info-card">
+                        <strong>벨로스 (남쪽)</strong>
+                        돈이면 뭐든 되는 상업 도시. 노예 시장, 암시장, 용병 길드가 존재하며 빚쟁이 상단의 본거지다.
+                    </div>
+   <div class="info-card">
+                        <strong>검은 숲 (북쪽)</strong>
+                        영지를 둘러싼 음산하고 광활한 원시림. 안개가 자욱하며, 길을 잃기 쉽다. 깊은 곳에 '숲의 아이'라 불리는 소녀 '실비아'가 은거하고 있다.
+                    </div>
+   <div class="info-card">
+                        <strong>왕도 아르카디아 (중앙)</strong>
+                        국왕 테오덴 3세가 통치하는 곳. 부정부패가 만연하고, 지방 통제력을 잃었다.
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-section">
+                <h2>⚖ 게임 시스템 가이드</h2>
+                
+                <h3>1. 경제 & 자원</h3>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <strong>건설</strong>
+                        목재 80%, 자금 20% 소모. <br>영지 재건의 핵심.
+                    </div>
+                    <div class="info-card">
+                        <strong>징병</strong>
+                        식량 70%, 자금 30% 소모. <br>방어 및 토벌을 위한 필수 요소.
+                    </div>
+                    <div class="info-card">
+                        <strong>유지비 (매월 말)</strong>
+                        자금 60%, 식량 40%. <br>지급 실패 시 병력 탈영 및 민심 하락.
+                    </div>
+                </div>
+
+                <h3>2. 시간 및 활동 규칙</h3>
+                <ul class="feature-list">
+                    <li>모든 활동에는 <strong>기본 소요 시간</strong>이 존재합니다. (예: 식량 채집 8시간, 벌목 10시간)</li>
+                    <li><strong>담당관(동료)</strong>을 적재적소에 배치하면 효율이 증가합니다. (예: 벨라 배치 시 농사 시간 단축)</li>
+                    <li>기술 발전(학술 지구 연구)을 통해 작업 시간을 영구적으로 단축할 수 있습니다.</li>
+                </ul>
+
+                <h3>3. 시대 발전 (연구)</h3>
+                <p style="color: #aaa; margin-bottom: 20px;">
+                    연구도 100 달성 + 유물 획득 + 분석 완료 시 다음 시대로 넘어갑니다.
+                </p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <span style="background:#333; padding: 5px 15px; border-radius: 20px; color:#888;">암흑 시대</span>
+                    <span style="color:#666;">➔</span>
+                    <span style="background:#444; padding: 5px 15px; border-radius: 20px; color:#aaa;">강철 시대</span>
+                    <span style="color:#666;">➔</span>
+                    <span style="background:#555; padding: 5px 15px; border-radius: 20px; color:#ccc;">마석 시대</span>
+                    <span style="color:#666;">➔</span>
+                    <span style="background:#d4af37; padding: 5px 15px; border-radius: 20px; color:#000; font-weight:bold;">천공 시대</span>
+                </div>
+            </div>
+
+            <div class="footer">MADE FOR GREYHAWK RPG</div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button class="close-btn" id="closeBtn">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 캐릭터 데이터 (프롬전문.txt 기반)
+        const characters = [
+            {
+                name: "엘레나 (Elena)",
+                role: "전속 하녀",
+                age: "20세",
+                features: "헌신적, 츤데레, 강인함",
+                desc: "영지의 유일한 하녀이자 살림꾼. 몰락한 가문을 위해 헌신하지만 입은 조금 거칠다. 영주의 기상부터 취침까지 모든 것을 관리한다.",
+                quote: "도련님, 언제까지 술만 마셔댈 거야? 빨리 일어나!",
+                image: "https://a.silou.workers.dev/MY/a/0.webp" // 실제 이미지 URL로 교체 필요
+            },
+            {
+                name: "세라 (Sera)",
+                role: "상단 대리인",
+                age: "24세",
+                features: "냉철, 계산적, 현실주의",
+                desc: "영지에 5천 골드의 빚을 회수하러 온 빚쟁이. 돈과 이익을 최우선으로 여기지만, 영지가 성장하면 최고의 파트너가 될 수도 있다.",
+                quote: "감정은 배제하십시오. 오직 숫자만이 진실을 말해주니까요.",
+                image: "https://a.silou.workers.dev/MY/b/0.webp"
+            },
+            {
+                name: "아이라 (Aira)",
+                role: "용병 대장",
+                age: "28세",
+                features: "근육질, 호탕함, 명예",
+                desc: "흉터가 있는 회색 눈의 용병. 산적 토벌과 병사 훈련을 담당한다. 술 내기에서 이기면 영입할 수 있는 든든한 무관.",
+                quote: "전쟁터에서 믿을 건 내 검과 동료뿐이지.",
+                image: "https://a.silou.workers.dev/MY/c/0.webp"
+            },
+            {
+                name: "마리안 (Marian)",
+                role: "파문당한 수녀",
+                age: "22세",
+                features: "자애로움, 이타적, 독실함",
+                desc: "금기된 의술로 파문당했다는 소문이 있는 수녀. 영주민들의 민심과 부상병 치료를 담당할 수 있다..",
+                quote: "신의 은총이 함께하기를..!",
+                image: "https://a.silou.workers.dev/MY/e/0.webp"
+            },
+            {
+                name: "카타리나 (Katarina)",
+                role: "로즈인 영주",
+                age: "29세",
+                features: "화려함, 미망인, 야심가",
+                desc: "동쪽 로즈인 영지의 주인. 그레이호크를 무시하면서도 그 지리적 가치를 탐내 병합하려 한다. 밤의 외교로 후원자가 될 수도 있다.",
+                quote: "어머, 그 초라한 영지에서 아직도 버티고 계신 건가요?",
+                image: "https://a.silou.workers.dev/MY/f/0.webp"
+            },
+            {
+                name: "리리스 (Lilith)",
+                role: "정보원 / 작부",
+                age: "24세",
+                features: "매혹적, 정보 수집, 뒷공작",
+                desc: "술집에서 일하며 남자를 홀려 정보를 빼내는 전문가. 외교 지구 담당관으로 적합하다.",
+                quote: "비밀은 비싼 법인데... 오늘은 특별히 알려줄게.",
+                image: "https://a.silou.workers.dev/MY/d/0.webp"
+            },
+            {
+                name: "녹시 (Noxi)",
+                role: "연금술사 / 대장장이",
+                age: "22세",
+                features: "다크서클, 실험광, 사회성 부족",
+                desc: "도서관 터에 머무는 괴짜 연구원. 무기를 개량하고 성벽을 보수하며, 고대 유물을 분석해 시대를 발전시키는 핵심 인재.",
+                quote: "이거... 터질 수도 있는데, 실험해볼래?",
+                image: "https://a.silou.workers.dev/MY/h/0.webp"
+            },
+            {
+                name: "벨라 (Bella)",
+                role: "농부",
+                age: "20세",
+                features: "순박함, 영주 동경",
+                desc: "소작농의 딸. 농사 효율을 증대시키고 가축을 관리한다. 영주를 동경하며 생산 지구를 책임진다.",
+                quote: "올해 수확은 정말 대단할 거예요! 영주님 덕분에요!",
+                image: "https://a.silou.workers.dev/MY/g/0.webp"
+            },
+ {
+                name: "실비아 (Silvia)",
+                role: "숲의 마녀",
+                age: "20대 추정",
+                features: "야성적, 경계심 강함",
+                desc: "검은 숲 주인이자 '숲의 마녀'. 탐험 담당으로 영입할 수 있다.",
+                quote: "…꺼져. 허접 인간. 거긴 내 구역.",
+                image: "https://a.silou.workers.dev/MY/i/0.webp"
+            },
+            {
+                name: "발자크 (Balzac)",
+                role: "철혈 요새 영주",
+                age: "35세",
+                features: "호전적, 잔혹, 적대적",
+                desc: "서쪽 산악 지대의 지배자. 약탈을 일삼으며 힘만이 정의라고 믿는다. 그레이호크의 가장 큰 군사적 위협.",
+                quote: "약함은 질병이다. 그리고 나는 그 유일한 치료법이지.",
+                image: "https://a.silou.workers.dev/MY/j/0.webp"
+            },
+            {
+                name: "다이아나 (Diana)",
+                role: "왕녀",
+                age: "25세",
+                features: "이상주의, 강한 의지",
+                desc: "부패한 왕국을 바로세우려는 유일한 왕위 계승자. 백성들의 고통을 외면하지 않으려 노력한다.",
+                quote: "백성들의 고통을 외면하는 것이 어찌 군주의 길이겠습니까.",
+                image: "https://a.silou.workers.dev/MY/k/0.webp"
+            }
+        ];
+
+        const characterGrid = document.getElementById('characterGrid');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // Tab Switching Logic
+        function switchMainTab(tabName) {
+            // Update Tab Buttons
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update Tab Content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            if (tabName === 'characters') {
+                document.getElementById('charactersTab').classList.add('active');
+            } else if (tabName === 'guide') {
+                document.getElementById('guideTab').classList.add('active');
+            }
+        }
+
+        // Render Characters Grid
+        function renderCharacters() {
+            characters.forEach((char, index) => {
+                const card = document.createElement('div');
+                card.className = 'character-card';
+                card.innerHTML = `
+                    <img src="${char.image}" alt="${char.name}">
+                    <div class="character-info">
+                        <div class="character-name">${char.name.split('(')[0]}</div>
+                        <div class="character-brief">${char.role}</div>
+                    </div>
+                `;
+                card.onclick = () => openModal(index);
+                characterGrid.appendChild(card);
+            });
+        }
+
+        // Modal Logic
+        function openModal(index) {
+            const char = characters[index];
+            modalTitle.textContent = char.name;
+            
+            modalBody.innerHTML = `
+                <div class="details-layout">
+                    <div class="standing-image-container">
+                        <img src="${char.image}" alt="${char.name}">
+                    </div>
+                    <div class="details-content">
+                        <div class="detail-item">
+                            <div class="detail-label">Role</div>
+                            <div class="detail-value">${char.role}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Age</div>
+                            <div class="detail-value">${char.age}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Personality</div>
+                            <div class="detail-value">${char.features}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Description</div>
+                            <div class="detail-value">${char.desc}</div>
+                        </div>
+                        <div class="quote-box">"${char.quote}"</div>
+                    </div>
+                </div>
+            `;
+
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        closeBtn.onclick = closeModal;
+        modalOverlay.onclick = (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        };
+
+        // Initialize
+        renderCharacters();
+    </script>
+</body>
+</html>
